@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Glasgow Rentals Under &pound;600/month</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            color: #333;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: white;
+            padding: 2.5rem 2rem 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+            position: relative;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.85;
+            position: relative;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 1.5rem;
+            position: relative;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            background: rgba(255,255,255,0.1);
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            backdrop-filter: blur(5px);
+        }
+
+        .stat-number {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #e94560;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+
+        /* Filters */
+        .filters {
+            background: white;
+            padding: 1.2rem 2rem;
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .filters label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .filters select, .filters input {
+            padding: 0.5rem 0.8rem;
+            border: 1.5px solid #ddd;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            background: white;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+
+        .filters select:focus, .filters input:focus {
+            outline: none;
+            border-color: #0f3460;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .results-count {
+            margin-left: auto;
+            font-size: 0.9rem;
+            color: #777;
+            font-weight: 600;
+        }
+
+        /* Sort buttons */
+        .sort-btn {
+            background: none;
+            border: 1.5px solid #ddd;
+            padding: 0.5rem 0.8rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .sort-btn:hover, .sort-btn.active {
+            background: #0f3460;
+            color: white;
+            border-color: #0f3460;
+        }
+
+        /* Grid */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 1.5rem;
+        }
+
+        /* Property Card */
+        .card-link {
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card {
+            cursor: pointer;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        }
+
+        .card-image {
+            height: 200px;
+            background-size: cover;
+            background-position: center;
+            background-color: #e8ecf1;
+            position: relative;
+        }
+
+        .card-image.no-image {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #e8ecf1, #d0d5dd);
+        }
+
+        .card-image.no-image::after {
+            content: 'No Image Available';
+            color: #999;
+            font-size: 0.9rem;
+        }
+
+        .price-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: #e94560;
+            color: white;
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 1.05rem;
+            box-shadow: 0 2px 8px rgba(233,69,96,0.4);
+        }
+
+        .source-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            padding: 0.3rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+        }
+
+        .card-body {
+            padding: 1.2rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin-bottom: 0.5rem;
+            line-height: 1.3;
+        }
+
+        .card-location {
+            font-size: 0.85rem;
+            color: #777;
+            margin-bottom: 0.6rem;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .card-description {
+            font-size: 0.88rem;
+            color: #555;
+            line-height: 1.5;
+            margin-bottom: 1rem;
+            flex: 1;
+        }
+
+        .card-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            margin-bottom: 1rem;
+        }
+
+        .tag {
+            padding: 0.25rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .tag-type {
+            background: #eef2ff;
+            color: #4338ca;
+        }
+
+        .tag-beds {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .tag-postcode {
+            background: #ecfdf5;
+            color: #065f46;
+        }
+
+        .transport-info {
+            background: #f8f9fb;
+            border-radius: 8px;
+            padding: 0.7rem 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .transport-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.83rem;
+            color: #555;
+        }
+
+        .transport-row + .transport-row {
+            margin-top: 0.4rem;
+        }
+
+        .transport-icon {
+            font-size: 1rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        .commute-time {
+            font-weight: 700;
+            color: #0f3460;
+        }
+
+        .card-footer {
+            border-top: 1px solid #f0f0f0;
+            padding: 0.8rem 1.2rem;
+        }
+
+        .view-btn {
+            display: block;
+            text-align: center;
+            background: #0f3460;
+            color: white;
+            text-decoration: none;
+            padding: 0.65rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: background 0.2s;
+        }
+
+        .view-btn:hover {
+            background: #1a4a7a;
+        }
+
+        /* No results */
+        .no-results {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #999;
+        }
+
+        .no-results h3 {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+            color: #777;
+        }
+
+        /* Disclaimer */
+        .disclaimer {
+            text-align: center;
+            padding: 2rem;
+            color: #999;
+            font-size: 0.82rem;
+            max-width: 700px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            header h1 { font-size: 1.6rem; }
+            .stats-bar { gap: 0.8rem; }
+            .grid { grid-template-columns: 1fr; }
+            .filters { padding: 1rem; }
+            .filter-group { width: 100%; }
+            .filter-group select, .filter-group input { flex: 1; }
+            .results-count { margin-left: 0; width: 100%; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Glasgow Rentals Under &pound;600/month</h1>
+    <p>Affordable properties near public transport &mdash; all within 50 min of Glasgow city centre</p>
+    <div class="stats-bar">
+        <div class="stat">
+            <div class="stat-number" id="totalCount">38</div>
+            <div class="stat-label">Properties</div>
+        </div>
+        <div class="stat">
+            <div class="stat-number">&pound;400 &ndash; &pound;600</div>
+            <div class="stat-label">Price Range</div>
+        </div>
+        <div class="stat">
+            <div class="stat-number">0 &ndash; 50 min</div>
+            <div class="stat-label">Commute Time</div>
+        </div>
+    </div>
+</header>
+
+<div class="filters">
+    <div class="filter-group">
+        <label for="maxPrice">Max Rent:</label>
+        <select id="maxPrice">
+            <option value="600">Up to &pound;600</option>
+            <option value="550">Up to &pound;550</option>
+            <option value="500">Up to &pound;500</option>
+            <option value="450">Up to &pound;450</option>
+            <option value="400">Up to &pound;400</option>
+        </select>
+    </div>
+    <div class="filter-group">
+        <label for="areaFilter">Area:</label>
+        <select id="areaFilter">
+            <option value="all">All Areas</option>
+        </select>
+    </div>
+    <div class="filter-group">
+        <label for="typeFilter">Type:</label>
+        <select id="typeFilter">
+            <option value="all">All Types</option>
+        </select>
+    </div>
+    <div class="filter-group">
+        <label for="commuteFilter">Max Commute:</label>
+        <select id="commuteFilter">
+            <option value="60">Any</option>
+            <option value="15">Under 15 min</option>
+            <option value="20">Under 20 min</option>
+            <option value="30">Under 30 min</option>
+        </select>
+    </div>
+    <div class="filter-group">
+        <label>Sort:</label>
+        <button class="sort-btn active" data-sort="price">Price</button>
+        <button class="sort-btn" data-sort="commute">Commute</button>
+        <button class="sort-btn" data-sort="beds">Beds</button>
+    </div>
+    <div class="results-count"><span id="shownCount">30</span> properties shown</div>
+</div>
+
+<div class="container">
+    <div class="grid" id="propertyGrid"></div>
+    <div class="no-results" id="noResults" style="display:none;">
+        <h3>No properties match your filters</h3>
+        <p>Try adjusting your search criteria above.</p>
+    </div>
+    <div class="disclaimer">
+        Listings collected from Rightmove, SpareRoom &amp; OpenRent on 5 July 2026. Prices and availability may change &mdash;
+        always verify directly with the landlord or letting agent. Commute times are approximate and based on public transport schedules.
+    </div>
+</div>
+
+<script>
+const properties = [
+    {id:1,title:"1 Bed Flat, Peel Street, Partick",location:"Peel Street, Partick, Glasgow",postcode:"G11",rent:550,bedrooms:1,type:"Bedsit",description:"Immaculate and refurbished bedsit set within a traditional property in Partick. Well-presented with modern finishes in a popular West End location.",transport:"Partick Station (train & subway)",commute:"5-10 min",method:"Train / Subway",link:"https://www.rightmove.co.uk/properties/89367360",source:"Rightmove",image:"https://media.rightmove.co.uk/dir/crop/10:9-16:9/89k/89367/89367360/89367360_1_max_476x317.jpeg"},
+    {id:2,title:"2 Bed Flat, Main Street, Lennoxtown",location:"Main Street, Lennoxtown",postcode:"G66",rent:550,bedrooms:2,type:"Flat",description:"Extensively upgraded and freshly redecorated two-bedroom first-floor flat in a red sandstone tenement. Short stroll from local shops and amenities.",transport:"Bus 47 to Buchanan Bus Station",commute:"40-50 min",method:"Bus",link:"https://www.rightmove.co.uk/properties/90090873",source:"Rightmove",image:"https://media.rightmove.co.uk/dir/crop/10:9-16:9/90k/90090/90090873/90090873_1_max_476x317.jpeg"},
+    {id:3,title:"1 Bed Studio, Muirhead St, Kirkintilloch",location:"Muirhead Street, Kirkintilloch",postcode:"G66",rent:550,bedrooms:0,type:"Studio",description:"Traditional ground floor studio flat in town centre with compact open plan kitchen/living area. Immediate access to all local amenities.",transport:"Lenzie Station / Bus 87/88",commute:"30-40 min",method:"Bus / Train",link:"https://www.rightmove.co.uk/properties/90470280",source:"Rightmove",image:"https://media.rightmove.co.uk/dir/crop/10:9-16:9/90k/90470/90470280/90470280_1_max_476x317.jpeg"},
+    {id:4,title:"1 Bed Flat, Loch Shin, East Kilbride",location:"Loch Shin, St Leonards, East Kilbride",postcode:"G74",rent:575,bedrooms:1,type:"Flat",description:"Unfurnished top floor 1 bedroom flat in popular St Leonards area of East Kilbride.",transport:"East Kilbride Station",commute:"28-33 min",method:"Train",link:"https://www.rightmove.co.uk/properties/174138833",source:"Rightmove",image:"https://media.rightmove.co.uk/dir/crop/10:9-16:9/174k/174138/174138833/174138833_1_max_476x317.jpeg"},
+    {id:5,title:"Studio Flat, Cambuslang Road, Rutherglen",location:"Cambuslang Road, Rutherglen",postcode:"G73",rent:575,bedrooms:0,type:"Studio",description:"Third floor studio flat to let in Rutherglen. Compact living in a well-connected area close to Rutherglen station.",transport:"Rutherglen Station",commute:"8-10 min",method:"Train",link:"https://www.rightmove.co.uk/properties/90137814",source:"Rightmove",image:"https://media.rightmove.co.uk/dir/crop/10:9-16:9/90k/90137/90137814/90137814_1_max_476x317.jpeg"},
+    {id:6,title:"1 Bed Bedsit, Wilton Street, G20",location:"Wilton Street, Glasgow",postcode:"G20",rent:575,bedrooms:1,type:"Bedsit",description:"One furnished bedsit available in a quiet West End location. Ideal for a single professional or student.",transport:"St George's Cross Subway / Maryhill Station",commute:"10-15 min",method:"Subway / Bus",link:"https://www.rightmove.co.uk/properties/168043628",source:"Rightmove",image:"https://media.rightmove.co.uk/dir/crop/10:9-16:9/168k/168043/168043628/168043628_1_max_476x317.jpeg"},
+    {id:7,title:"2 Bed Flat, Bank Street, Cambuslang",location:"52 Bank Street, Cambuslang",postcode:"G72",rent:600,bedrooms:2,type:"Flat",description:"Two-bedroom flat in Cambuslang, well-connected to Glasgow city centre via train. Close to local shops and amenities.",transport:"Cambuslang Station",commute:"12 min",method:"Train",link:"https://www.rightmove.co.uk/properties/90293454",source:"Rightmove",image:"https://media.rightmove.co.uk/dir/crop/10:9-16:9/90k/90293/90293454/90293454_1_max_476x317.jpeg"},
+    {id:8,title:"1 Bed Room, Queens Drive, Queens Park",location:"Queens Drive, Queens Park, Glasgow",postcode:"G42",rent:600,bedrooms:1,type:"Room",description:"Freshly renovated furnished one bedroom in shared accommodation in leafy Queens Park. Modern interior with good natural light.",transport:"Queens Park Station (train & subway)",commute:"5-8 min",method:"Train",link:"https://www.rightmove.co.uk/properties/88830201",source:"Rightmove",image:"https://media.rightmove.co.uk/dir/crop/10:9-16:9/88k/88830/88830201/88830201_1_max_476x317.jpeg"},
+    {id:9,title:"Studio, Maxwellton Street, Paisley",location:"Maxwellton Street, Paisley",postcode:"PA1",rent:495,bedrooms:0,type:"Studio",description:"Well-presented studio flat in Paisley offering double bed space and storage. Close to Paisley town centre and Gilmour Street station.",transport:"Paisley Gilmour Street Station",commute:"10-14 min",method:"Train",link:"https://www.rightmove.co.uk/properties/89482863",source:"Rightmove",image:"https://media.rightmove.co.uk/dir/crop/10:9-16:9/89k/89482/89482863/89482863_1_max_476x317.jpeg"},
+    {id:10,title:"1 Bed Flat, Seedhill Road, Paisley",location:"Seedhill Road, Paisley",postcode:"PA1",rent:550,bedrooms:1,type:"Flat",description:"Lovely one bedroom flat in the Seedhill area of Paisley. Walking distance to Paisley Gilmour Street station and town centre.",transport:"Paisley Gilmour Street Station",commute:"10-14 min",method:"Train",link:"https://www.rightmove.co.uk/properties/90174408",source:"Rightmove",image:"https://media.rightmove.co.uk/dir/crop/10:9-16:9/90k/90174/90174408/90174408_1_max_476x317.jpeg"},
+    {id:11,title:"1 Bed Room, Townhead Terrace, Paisley",location:"Townhead Terrace, Paisley",postcode:"PA1",rent:595,bedrooms:1,type:"Room",description:"1 minute from UWS. Newly refurbished with FREE WiFi in all rooms. Great for students.",transport:"Paisley Gilmour Street Station",commute:"10-14 min",method:"Train",link:"https://www.rightmove.co.uk/properties/90059547",source:"Rightmove / OpenRent",image:"https://media.rightmove.co.uk/dir/crop/10:9-16:9/90k/90059/90059547/90059547_1_max_476x317.jpeg"},
+    {id:12,title:"1 Bed Flat, Centenary Gardens, Coatbridge",location:"Centenary Gardens, Coatbridge",postcode:"ML5",rent:500,bedrooms:1,type:"Flat",description:"Tremendous value for money with this top floor flat in a central pocket of Coatbridge. Well-presented throughout.",transport:"Coatbridge Sunnyside Station",commute:"20-25 min",method:"Train",link:"https://www.rightmove.co.uk/properties/90431325",source:"Rightmove",image:"https://media.rightmove.co.uk/dir/crop/10:9-16:9/90k/90431/90431325/90431325_1_max_476x317.jpeg"},
+    {id:13,title:"1 Bed Flat, Whinhall Avenue, Airdrie",location:"Whinhall Avenue, Airdrie",postcode:"ML6",rent:575,bedrooms:1,type:"Flat",description:"Freshly decorated and carpeted unfurnished large one bedroom upper cottage flat in Airdrie. Bright and spacious.",transport:"Airdrie Station",commute:"25-30 min",method:"Train",link:"https://www.rightmove.co.uk/properties/88933398",source:"Rightmove",image:"https://media.rightmove.co.uk/dir/crop/10:9-16:9/88k/88933/88933398/88933398_1_max_476x317.jpeg"},
+    {id:14,title:"1 Bed Flat, Kirklee Road, Bellshill",location:"Kirklee Road, Mossend, Bellshill",postcode:"ML4",rent:515,bedrooms:1,type:"Flat",description:"Charming one bedroom ground floor flat in the sought-after Mossend area of Bellshill. Perfect for a single person or a couple.",transport:"Bellshill Station",commute:"20-25 min",method:"Train",link:"https://www.rightmove.co.uk/properties/89006391",source:"Rightmove",image:"https://media.rightmove.co.uk/dir/crop/10:9-16:9/89k/89006/89006391/89006391_1_max_476x317.jpeg"},
+    {id:15,title:"1 Bed Flat, Clydesdale Road, Bellshill",location:"Clydesdale Road, Mossend, Bellshill",postcode:"ML4",rent:595,bedrooms:1,type:"Flat",description:"Well presented one bedroom ground floor flat in traditional sandstone building in the Mossend area of Bellshill.",transport:"Bellshill Station",commute:"20-25 min",method:"Train",link:"https://www.rightmove.co.uk/properties/90236586",source:"Rightmove",image:"https://media.rightmove.co.uk/dir/crop/10:9-16:9/90k/90236/90236586/90236586_1_max_476x317.jpeg"},
+    {id:16,title:"1 Bed Flat, Station Road, Dumbarton",location:"Station Road, Dumbarton",postcode:"G82",rent:550,bedrooms:1,type:"Flat",description:"One-bedroom first-floor flat close to Dumbarton Central Train Station, the town centre and a wide range of local amenities.",transport:"Dumbarton Central Station",commute:"25-35 min",method:"Train",link:"https://www.rightmove.co.uk/properties/90380577",source:"Rightmove",image:"https://media.rightmove.co.uk/dir/crop/10:9-16:9/90k/90380/90380577/90380577_1_max_476x317.jpeg"},
+    {id:17,title:"2 Bed Flat, Whiteford Place, Dumbarton",location:"Whiteford Place, Dumbarton",postcode:"G82",rent:600,bedrooms:2,type:"Flat",description:"Beautifully appointed first floor apartment. Bright and spacious with two double bedrooms. Close to town centre and train station.",transport:"Dumbarton Central Station",commute:"25-35 min",method:"Train",link:"https://www.rightmove.co.uk/properties/90396327",source:"Rightmove",image:"https://media.rightmove.co.uk/dir/crop/10:9-16:9/90k/90396/90396327/90396327_1_max_476x317.jpeg"},
+    {id:18,title:"1 Bed Flat, Collier Street, Johnstone",location:"Collier Street, Johnstone",postcode:"PA5",rent:550,bedrooms:1,type:"Flat",description:"Spacious one-bedroom top-floor flat in a popular residential area of Johnstone. Close to station and shops.",transport:"Johnstone Station",commute:"20 min",method:"Train",link:"https://www.rightmove.co.uk/properties/90086883",source:"Rightmove",image:"https://media.rightmove.co.uk/dir/crop/10:9-16:9/90k/90086/90086883/90086883_1_max_476x317.jpeg"},
+    {id:19,title:"1 Bed Flat, Thomson Avenue, Johnstone",location:"Thomson Avenue, Johnstone",postcode:"PA5",rent:575,bedrooms:1,type:"Flat",description:"Second floor, one bedroom, unfurnished property in a quiet street in Johnstone. Well-connected by train to Glasgow.",transport:"Johnstone Station",commute:"20 min",method:"Train",link:"https://www.rightmove.co.uk/properties/89496261",source:"Rightmove",image:"https://media.rightmove.co.uk/dir/crop/10:9-16:9/89k/89496/89496261/89496261_1_max_476x317.jpeg"},
+    {id:20,title:"1 Bed Flat, Tiree Court, Cumbernauld",location:"Tiree Court, Cumbernauld",postcode:"G67",rent:595,bedrooms:1,type:"Flat",description:"Newly refurbished one-bedroom top-floor flat in move-in ready condition in Cumbernauld. Well-connected by train.",transport:"Cumbernauld Station",commute:"25-30 min",method:"Train",link:"https://www.rightmove.co.uk/properties/90064161",source:"Rightmove",image:"https://media.rightmove.co.uk/dir/crop/10:9-16:9/90k/90064/90064161/90064161_1_max_476x317.jpeg"},
+    {id:21,title:"Studio, Glenacre Road, Cumbernauld",location:"Glenacre Road, Carbrain, Cumbernauld",postcode:"G67",rent:450,bedrooms:0,type:"Studio",description:"Spacious ground floor studio flat in the popular Carbrain area of Cumbernauld. Good local transport links to Glasgow.",transport:"Cumbernauld Station",commute:"25-30 min",method:"Train",link:"https://www.rightmove.co.uk/properties/89549502",source:"Rightmove",image:"https://media.rightmove.co.uk/dir/crop/10:9-16:9/89k/89549/89549502/89549502_1_max_476x317.jpeg"},
+    {id:22,title:"1 Bed Flat, Fulbar Street, Renfrew",location:"Fulbar Street, Renfrew",postcode:"PA4",rent:595,bedrooms:1,type:"Flat",description:"Beautiful, furnished one bedroom flat in Renfrew. Close to bus routes into Glasgow city centre and Braehead shopping centre.",transport:"Bus 26/76 to city centre",commute:"25-35 min",method:"Bus",link:"https://www.rightmove.co.uk/properties/90004407",source:"Rightmove",image:"https://media.rightmove.co.uk/dir/crop/10:9-16:9/90k/90004/90004407/90004407_1_max_476x317.jpeg"},
+    {id:23,title:"Double Room, Sauchiehall St, City Centre",location:"Sauchiehall Street, Glasgow",postcode:"G2",rent:500,bedrooms:1,type:"Room",description:"Furnished double room in a 4-bed, 2-bathroom flat on Sauchiehall Street. City centre location with excellent transport links.",transport:"Glasgow Central / Queen Street / Buchanan St Subway",commute:"0 min",method:"Walking",link:"https://www.spareroom.co.uk/flatshare/lanarkshire/glasgow/18304955",source:"SpareRoom",image:null},
+    {id:24,title:"Double Room, Glasgow G22 (Maryhill)",location:"Maryhill, Glasgow",postcode:"G22",rent:550,bedrooms:1,type:"Room",description:"Spare double room to rent in Maryhill area. Affordable option in a residential area with good bus links.",transport:"Gilshochill Station / bus routes",commute:"15-20 min",method:"Bus",link:"https://www.spareroom.co.uk/flatshare/lanarkshire/glasgow/18330839",source:"SpareRoom",image:null},
+    {id:25,title:"Double Room, Glasgow G53 (Pollok)",location:"Pollok, Glasgow",postcode:"G53",rent:550,bedrooms:1,type:"Room",description:"Spacious double room. Females preferred. Bills included. Near Silverburn with regular bus services to city centre.",transport:"Bus 3/57 to city centre",commute:"25-30 min",method:"Bus",link:"https://www.spareroom.co.uk/flatshare/lanarkshire/glasgow/18330588",source:"SpareRoom",image:null},
+    {id:26,title:"Double Room, Glasgow G73 (Rutherglen)",location:"Rutherglen, Glasgow",postcode:"G73",rent:600,bedrooms:1,type:"Room",description:"Large double room in second floor tenement flat with fibre broadband and 55-inch Smart TV. Bills included in rent.",transport:"Rutherglen Station",commute:"8-12 min",method:"Train",link:"https://www.spareroom.co.uk/flatshare/lanarkshire/glasgow/11278918",source:"SpareRoom",image:null},
+    {id:27,title:"Double Room, Glasgow G15 (Drumchapel)",location:"Drumchapel, Glasgow",postcode:"G15",rent:600,bedrooms:1,type:"Room",description:"Fully furnished double bedroom in a lovely home. Clean, friendly housemate wanted. Bills included in rent.",transport:"Drumchapel Station",commute:"20-25 min",method:"Train",link:"https://www.spareroom.co.uk/flatshare/lanarkshire/glasgow/18091592",source:"SpareRoom",image:null},
+    {id:28,title:"Double Room near Giffnock, G43",location:"Pollokshaws / Giffnock, Glasgow",postcode:"G43",rent:500,bedrooms:1,type:"Room",description:"Comfortable, friendly flat near Giffnock. Double room available. Quiet residential area with good rail connections.",transport:"Pollokshaws East/West Station or Giffnock Station",commute:"10-15 min",method:"Train",link:"https://www.spareroom.co.uk/flatshare/lanarkshire/glasgow/16555444",source:"SpareRoom",image:null},
+    {id:29,title:"2 Rooms, Ground Floor Flat, Parkhead G31",location:"Parkhead, Glasgow",postcode:"G31",rent:550,bedrooms:2,type:"Room",description:"Two-bedroom ground floor flat in Parkhead. Two double rooms available. Near bus routes and Bellgrove station.",transport:"Bellgrove Station / bus routes",commute:"10-15 min",method:"Bus / Train",link:"https://www.spareroom.co.uk/flatshare/lanarkshire/glasgow/18330536",source:"SpareRoom",image:null},
+    {id:30,title:"1 Bed Quarter Villa, Newarthill",location:"Allandale Avenue, Newarthill (near Motherwell)",postcode:"ML1",rent:495,bedrooms:1,type:"Villa",description:"One-bedroom quarter villa in a popular area of Newarthill near Motherwell. Good transport links to Glasgow via Motherwell station.",transport:"Carfin Station / Motherwell Station",commute:"25-35 min",method:"Train",link:"https://www.rightmove.co.uk/properties/90134133",source:"Rightmove",image:"https://media.rightmove.co.uk/dir/crop/10:9-16:9/90k/90134/90134133/90134133_1_max_476x317.jpeg"},
+    {id:31,title:"1 Bed Apartment, Wellington St, Kilmarnock",location:"Wellington Street, Kilmarnock",postcode:"KA3",rent:400,bedrooms:1,type:"Flat",description:"Affordable one-bedroom apartment in Kilmarnock town centre. Well-connected to Glasgow via regular ScotRail services from Kilmarnock station.",transport:"Kilmarnock Station",commute:"35-45 min",method:"Train",link:"https://www.rightmove.co.uk/properties/90245094",source:"Rightmove",image:"https://media.rightmove.co.uk/dir/crop/10:9-16:9/90k/90245/90245094/90245094_1_max_476x317.jpeg"},
+    {id:32,title:"1 Bed Flat, Morton Place, Kilmarnock",location:"Morton Place, Kilmarnock",postcode:"KA1",rent:450,bedrooms:1,type:"Flat",description:"One-bedroom flat in Kilmarnock. Convenient location close to the town centre and Kilmarnock train station with direct services to Glasgow.",transport:"Kilmarnock Station",commute:"35-45 min",method:"Train",link:"https://www.rightmove.co.uk/properties/136961795",source:"Rightmove",image:"https://media.rightmove.co.uk/dir/crop/10:9-16:9/136k/136961/136961795/136961795_1_max_476x317.jpeg"},
+    {id:33,title:"1 Bed Flat, Scholars Wynd, Beith",location:"8 Scholars Wynd, Beith",postcode:"KA15",rent:480,bedrooms:1,type:"Flat",description:"One-bedroom flat in the quiet town of Beith. Regular train services to Glasgow from Beith station, making it an affordable commuter option.",transport:"Beith Station",commute:"45-50 min",method:"Train",link:"https://www.rightmove.co.uk/properties/90293490",source:"Rightmove",image:"https://media.rightmove.co.uk/dir/crop/10:9-16:9/90k/90293/90293490/90293490_1_max_476x317.jpeg"},
+    {id:34,title:"1 Bed Flat, Townend Street, Dalry",location:"13 Townend Street, Dalry",postcode:"KA24",rent:495,bedrooms:1,type:"Flat",description:"One-bedroom flat in the charming town of Dalry. Dalry train station offers direct services to Glasgow Central in around 40 minutes.",transport:"Dalry Station",commute:"40-45 min",method:"Train",link:"https://www.rightmove.co.uk/properties/90351180",source:"Rightmove",image:"https://media.rightmove.co.uk/dir/crop/10:9-16:9/90k/90351/90351180/90351180_1_max_476x317.jpeg"},
+    {id:35,title:"Room in Shared Flat, Cumbernauld",location:"Cumbernauld",postcode:"G67",rent:450,bedrooms:1,type:"Room",description:"Double room in a fully furnished 2-bedroom flat in Cumbernauld. Bills included in rent. Deposit only \u00a3200. Available now, minimum 6-month term.",transport:"Cumbernauld Station",commute:"25-30 min",method:"Train",link:"https://www.spareroom.co.uk/flatshare/lanarkshire/cumbernauld/18331822",source:"SpareRoom",image:null},
+    {id:36,title:"Ensuite Room, Pollokshields, G41",location:"Pollokshields, Glasgow",postcode:"G41",rent:500,bedrooms:1,type:"Room",description:"Ensuite double room available in a clean and well-maintained flat in Pollokshields. Great Southside location close to subway and bus routes.",transport:"Shields Road Subway / bus routes",commute:"10-15 min",method:"Subway / Bus",link:"https://www.spareroom.co.uk/flatshare/lanarkshire/glasgow/18331509",source:"SpareRoom",image:null},
+    {id:37,title:"1 Bed Flat, West Main Street, Darvel",location:"West Main Street, Darvel, Ayrshire",postcode:"KA17",rent:425,bedrooms:1,type:"Flat",description:"Affordable one-bedroom flat in the small town of Darvel. Bus connections to Kilmarnock, then train to Glasgow.",transport:"Bus to Kilmarnock, then train",commute:"45-50 min",method:"Bus + Train",link:"https://www.rightmove.co.uk/properties/154063067",source:"Rightmove",image:"https://media.rightmove.co.uk/dir/crop/10:9-16:9/154k/154063/154063067/154063067_1_max_476x317.jpeg"},
+    {id:38,title:"1 Bed Flat, Brewland Street, Galston",location:"Brewland Street, Galston, East Ayrshire",postcode:"KA4",rent:445,bedrooms:1,type:"Flat",description:"One-bedroom flat in Galston village. Very affordable option with bus connections through to Kilmarnock station for trains to Glasgow.",transport:"Bus to Kilmarnock, then train",commute:"45-50 min",method:"Bus + Train",link:"https://www.rightmove.co.uk/properties/88338909",source:"Rightmove",image:"https://media.rightmove.co.uk/dir/crop/10:9-16:9/88k/88338/88338909/88338909_1_max_476x317.jpeg"}
+];
+
+// Parse commute string to a number (take max value)
+function parseCommute(str) {
+    const nums = str.match(/\d+/g);
+    if (!nums) return 0;
+    return Math.max(...nums.map(Number));
+}
+
+// Populate filter dropdowns
+function populateFilters() {
+    const areas = [...new Set(properties.map(p => p.postcode))].sort();
+    const types = [...new Set(properties.map(p => p.type))].sort();
+
+    const areaSelect = document.getElementById('areaFilter');
+    areas.forEach(a => {
+        const opt = document.createElement('option');
+        opt.value = a;
+        opt.textContent = a;
+        areaSelect.appendChild(opt);
+    });
+
+    const typeSelect = document.getElementById('typeFilter');
+    types.forEach(t => {
+        const opt = document.createElement('option');
+        opt.value = t;
+        opt.textContent = t;
+        typeSelect.appendChild(opt);
+    });
+}
+
+let currentSort = 'price';
+let sortDir = 1; // 1 = ascending
+
+function renderProperties() {
+    const maxPrice = parseInt(document.getElementById('maxPrice').value);
+    const area = document.getElementById('areaFilter').value;
+    const type = document.getElementById('typeFilter').value;
+    const maxCommute = parseInt(document.getElementById('commuteFilter').value);
+
+    let filtered = properties.filter(p => {
+        if (p.rent > maxPrice) return false;
+        if (area !== 'all' && p.postcode !== area) return false;
+        if (type !== 'all' && p.type !== type) return false;
+        if (parseCommute(p.commute) > maxCommute) return false;
+        return true;
+    });
+
+    // Sort
+    filtered.sort((a, b) => {
+        if (currentSort === 'price') return (a.rent - b.rent) * sortDir;
+        if (currentSort === 'commute') return (parseCommute(a.commute) - parseCommute(b.commute)) * sortDir;
+        if (currentSort === 'beds') return (b.bedrooms - a.bedrooms) * sortDir;
+        return 0;
+    });
+
+    const grid = document.getElementById('propertyGrid');
+    const noResults = document.getElementById('noResults');
+
+    if (filtered.length === 0) {
+        grid.innerHTML = '';
+        noResults.style.display = 'block';
+    } else {
+        noResults.style.display = 'none';
+        grid.innerHTML = filtered.map(p => {
+            const bedsLabel = p.bedrooms === 0 ? 'Studio' : p.bedrooms + ' bed';
+            const imgStyle = p.image
+                ? `background-image: url('${p.image}')`
+                : '';
+            const imgClass = p.image ? 'card-image' : 'card-image no-image';
+
+            return `
+            <a href="${p.link}" target="_blank" rel="noopener" class="card-link">
+            <div class="card">
+                <div class="${imgClass}" style="${imgStyle}">
+                    <span class="price-badge">&pound;${p.rent}/mo</span>
+                    <span class="source-badge">${p.source}</span>
+                </div>
+                <div class="card-body">
+                    <h3 class="card-title">${p.title}</h3>
+                    <div class="card-location">${p.location} (${p.postcode})</div>
+                    <div class="card-tags">
+                        <span class="tag tag-type">${p.type}</span>
+                        <span class="tag tag-beds">${bedsLabel}</span>
+                        <span class="tag tag-postcode">${p.postcode}</span>
+                    </div>
+                    <p class="card-description">${p.description}</p>
+                    <div class="transport-info">
+                        <div class="transport-row">
+                            <span class="transport-icon">&#128651;</span>
+                            <span>${p.transport}</span>
+                        </div>
+                        <div class="transport-row">
+                            <span class="transport-icon">&#9201;</span>
+                            <span class="commute-time">${p.commute}</span> to city centre (${p.method})
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <span class="view-btn">View Listing &rarr;</span>
+                </div>
+            </div>
+            </a>`;
+        }).join('');
+    }
+
+    document.getElementById('shownCount').textContent = filtered.length;
+}
+
+// Event listeners
+document.querySelectorAll('.filters select').forEach(el => el.addEventListener('change', renderProperties));
+
+document.querySelectorAll('.sort-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentSort = btn.dataset.sort;
+        renderProperties();
+    });
+});
+
+populateFilters();
+renderProperties();
+</script>
+
+</body>
+</html>
