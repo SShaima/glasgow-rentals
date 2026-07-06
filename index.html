@@ -279,6 +279,35 @@
             color: #065f46;
         }
 
+        .tag-new {
+            background: #e94560;
+            color: white;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .new-ribbon {
+            position: absolute;
+            top: 0;
+            left: 0;
+            background: #e94560;
+            color: white;
+            padding: 0.3rem 1.2rem 0.3rem 0.6rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            clip-path: polygon(0 0, 100% 0, 85% 100%, 0 100%);
+            z-index: 2;
+        }
+
+        .card-link:has(.card.is-new) .card {
+            border: 2px solid #e94560;
+        }
+
         .transport-info {
             background: #f8f9fb;
             border-radius: 8px;
@@ -421,6 +450,13 @@
         </select>
     </div>
     <div class="filter-group">
+        <label for="newFilter">Status:</label>
+        <select id="newFilter">
+            <option value="all">All Listings</option>
+            <option value="new">New Only</option>
+        </select>
+    </div>
+    <div class="filter-group">
         <label>Sort:</label>
         <button class="sort-btn active" data-sort="price">Price</button>
         <button class="sort-btn" data-sort="commute">Commute</button>
@@ -473,14 +509,14 @@ const properties = [
     {id:28,title:"Double Room near Giffnock, G43",location:"Pollokshaws / Giffnock, Glasgow",postcode:"G43",rent:500,bedrooms:1,type:"Room",description:"Comfortable, friendly flat near Giffnock. Double room available. Quiet residential area with good rail connections.",transport:"Pollokshaws East/West Station or Giffnock Station",commute:"10-15 min",method:"Train",link:"https://www.spareroom.co.uk/flatshare/lanarkshire/glasgow/16555444",source:"SpareRoom",image:null},
     {id:29,title:"2 Rooms, Ground Floor Flat, Parkhead G31",location:"Parkhead, Glasgow",postcode:"G31",rent:550,bedrooms:2,type:"Room",description:"Two-bedroom ground floor flat in Parkhead. Two double rooms available. Near bus routes and Bellgrove station.",transport:"Bellgrove Station / bus routes",commute:"10-15 min",method:"Bus / Train",link:"https://www.spareroom.co.uk/flatshare/lanarkshire/glasgow/18330536",source:"SpareRoom",image:null},
     {id:30,title:"1 Bed Quarter Villa, Newarthill",location:"Allandale Avenue, Newarthill (near Motherwell)",postcode:"ML1",rent:495,bedrooms:1,type:"Villa",description:"One-bedroom quarter villa in a popular area of Newarthill near Motherwell. Good transport links to Glasgow via Motherwell station.",transport:"Carfin Station / Motherwell Station",commute:"25-35 min",method:"Train",link:"https://www.rightmove.co.uk/properties/90134133",source:"Rightmove",image:"https://media.rightmove.co.uk/dir/crop/10:9-16:9/90k/90134/90134133/90134133_1_max_476x317.jpeg"},
-    {id:31,title:"1 Bed Apartment, Wellington St, Kilmarnock",location:"Wellington Street, Kilmarnock",postcode:"KA3",rent:400,bedrooms:1,type:"Flat",description:"Affordable one-bedroom apartment in Kilmarnock town centre. Well-connected to Glasgow via regular ScotRail services from Kilmarnock station.",transport:"Kilmarnock Station",commute:"35-45 min",method:"Train",link:"https://www.rightmove.co.uk/properties/90245094",source:"Rightmove",image:"https://media.rightmove.co.uk/dir/crop/10:9-16:9/90k/90245/90245094/90245094_1_max_476x317.jpeg"},
-    {id:32,title:"1 Bed Flat, Morton Place, Kilmarnock",location:"Morton Place, Kilmarnock",postcode:"KA1",rent:450,bedrooms:1,type:"Flat",description:"One-bedroom flat in Kilmarnock. Convenient location close to the town centre and Kilmarnock train station with direct services to Glasgow.",transport:"Kilmarnock Station",commute:"35-45 min",method:"Train",link:"https://www.rightmove.co.uk/properties/136961795",source:"Rightmove",image:"https://media.rightmove.co.uk/dir/crop/10:9-16:9/136k/136961/136961795/136961795_1_max_476x317.jpeg"},
-    {id:33,title:"1 Bed Flat, Scholars Wynd, Beith",location:"8 Scholars Wynd, Beith",postcode:"KA15",rent:480,bedrooms:1,type:"Flat",description:"One-bedroom flat in the quiet town of Beith. Regular train services to Glasgow from Beith station, making it an affordable commuter option.",transport:"Beith Station",commute:"45-50 min",method:"Train",link:"https://www.rightmove.co.uk/properties/90293490",source:"Rightmove",image:"https://media.rightmove.co.uk/dir/crop/10:9-16:9/90k/90293/90293490/90293490_1_max_476x317.jpeg"},
-    {id:34,title:"1 Bed Flat, Townend Street, Dalry",location:"13 Townend Street, Dalry",postcode:"KA24",rent:495,bedrooms:1,type:"Flat",description:"One-bedroom flat in the charming town of Dalry. Dalry train station offers direct services to Glasgow Central in around 40 minutes.",transport:"Dalry Station",commute:"40-45 min",method:"Train",link:"https://www.rightmove.co.uk/properties/90351180",source:"Rightmove",image:"https://media.rightmove.co.uk/dir/crop/10:9-16:9/90k/90351/90351180/90351180_1_max_476x317.jpeg"},
-    {id:35,title:"Room in Shared Flat, Cumbernauld",location:"Cumbernauld",postcode:"G67",rent:450,bedrooms:1,type:"Room",description:"Double room in a fully furnished 2-bedroom flat in Cumbernauld. Bills included in rent. Deposit only \u00a3200. Available now, minimum 6-month term.",transport:"Cumbernauld Station",commute:"25-30 min",method:"Train",link:"https://www.spareroom.co.uk/flatshare/lanarkshire/cumbernauld/18331822",source:"SpareRoom",image:null},
-    {id:36,title:"Ensuite Room, Pollokshields, G41",location:"Pollokshields, Glasgow",postcode:"G41",rent:500,bedrooms:1,type:"Room",description:"Ensuite double room available in a clean and well-maintained flat in Pollokshields. Great Southside location close to subway and bus routes.",transport:"Shields Road Subway / bus routes",commute:"10-15 min",method:"Subway / Bus",link:"https://www.spareroom.co.uk/flatshare/lanarkshire/glasgow/18331509",source:"SpareRoom",image:null},
-    {id:37,title:"1 Bed Flat, West Main Street, Darvel",location:"West Main Street, Darvel, Ayrshire",postcode:"KA17",rent:425,bedrooms:1,type:"Flat",description:"Affordable one-bedroom flat in the small town of Darvel. Bus connections to Kilmarnock, then train to Glasgow.",transport:"Bus to Kilmarnock, then train",commute:"45-50 min",method:"Bus + Train",link:"https://www.rightmove.co.uk/properties/154063067",source:"Rightmove",image:"https://media.rightmove.co.uk/dir/crop/10:9-16:9/154k/154063/154063067/154063067_1_max_476x317.jpeg"},
-    {id:38,title:"1 Bed Flat, Brewland Street, Galston",location:"Brewland Street, Galston, East Ayrshire",postcode:"KA4",rent:445,bedrooms:1,type:"Flat",description:"One-bedroom flat in Galston village. Very affordable option with bus connections through to Kilmarnock station for trains to Glasgow.",transport:"Bus to Kilmarnock, then train",commute:"45-50 min",method:"Bus + Train",link:"https://www.rightmove.co.uk/properties/88338909",source:"Rightmove",image:"https://media.rightmove.co.uk/dir/crop/10:9-16:9/88k/88338/88338909/88338909_1_max_476x317.jpeg"}
+    {id:31,title:"1 Bed Apartment, Wellington St, Kilmarnock",location:"Wellington Street, Kilmarnock",postcode:"KA3",rent:400,bedrooms:1,type:"Flat",description:"Affordable one-bedroom apartment in Kilmarnock town centre. Well-connected to Glasgow via regular ScotRail services from Kilmarnock station.",transport:"Kilmarnock Station",commute:"35-45 min",method:"Train",link:"https://www.rightmove.co.uk/properties/90245094",source:"Rightmove",image:"https://media.rightmove.co.uk/dir/crop/10:9-16:9/90k/90245/90245094/90245094_1_max_476x317.jpeg",isNew:true},
+    {id:32,title:"1 Bed Flat, Morton Place, Kilmarnock",location:"Morton Place, Kilmarnock",postcode:"KA1",rent:450,bedrooms:1,type:"Flat",description:"One-bedroom flat in Kilmarnock. Convenient location close to the town centre and Kilmarnock train station with direct services to Glasgow.",transport:"Kilmarnock Station",commute:"35-45 min",method:"Train",link:"https://www.rightmove.co.uk/properties/136961795",source:"Rightmove",image:"https://media.rightmove.co.uk/dir/crop/10:9-16:9/136k/136961/136961795/136961795_1_max_476x317.jpeg",isNew:true},
+    {id:33,title:"1 Bed Flat, Scholars Wynd, Beith",location:"8 Scholars Wynd, Beith",postcode:"KA15",rent:480,bedrooms:1,type:"Flat",description:"One-bedroom flat in the quiet town of Beith. Regular train services to Glasgow from Beith station, making it an affordable commuter option.",transport:"Beith Station",commute:"45-50 min",method:"Train",link:"https://www.rightmove.co.uk/properties/90293490",source:"Rightmove",image:"https://media.rightmove.co.uk/dir/crop/10:9-16:9/90k/90293/90293490/90293490_1_max_476x317.jpeg",isNew:true},
+    {id:34,title:"1 Bed Flat, Townend Street, Dalry",location:"13 Townend Street, Dalry",postcode:"KA24",rent:495,bedrooms:1,type:"Flat",description:"One-bedroom flat in the charming town of Dalry. Dalry train station offers direct services to Glasgow Central in around 40 minutes.",transport:"Dalry Station",commute:"40-45 min",method:"Train",link:"https://www.rightmove.co.uk/properties/90351180",source:"Rightmove",image:"https://media.rightmove.co.uk/dir/crop/10:9-16:9/90k/90351/90351180/90351180_1_max_476x317.jpeg",isNew:true},
+    {id:35,title:"Room in Shared Flat, Cumbernauld",location:"Cumbernauld",postcode:"G67",rent:450,bedrooms:1,type:"Room",description:"Double room in a fully furnished 2-bedroom flat in Cumbernauld. Bills included in rent. Deposit only \u00a3200. Available now, minimum 6-month term.",transport:"Cumbernauld Station",commute:"25-30 min",method:"Train",link:"https://www.spareroom.co.uk/flatshare/lanarkshire/cumbernauld/18331822",source:"SpareRoom",image:null,isNew:true},
+    {id:36,title:"Ensuite Room, Pollokshields, G41",location:"Pollokshields, Glasgow",postcode:"G41",rent:500,bedrooms:1,type:"Room",description:"Ensuite double room available in a clean and well-maintained flat in Pollokshields. Great Southside location close to subway and bus routes.",transport:"Shields Road Subway / bus routes",commute:"10-15 min",method:"Subway / Bus",link:"https://www.spareroom.co.uk/flatshare/lanarkshire/glasgow/18331509",source:"SpareRoom",image:null,isNew:true},
+    {id:37,title:"1 Bed Flat, West Main Street, Darvel",location:"West Main Street, Darvel, Ayrshire",postcode:"KA17",rent:425,bedrooms:1,type:"Flat",description:"Affordable one-bedroom flat in the small town of Darvel. Bus connections to Kilmarnock, then train to Glasgow.",transport:"Bus to Kilmarnock, then train",commute:"45-50 min",method:"Bus + Train",link:"https://www.rightmove.co.uk/properties/154063067",source:"Rightmove",image:"https://media.rightmove.co.uk/dir/crop/10:9-16:9/154k/154063/154063067/154063067_1_max_476x317.jpeg",isNew:true},
+    {id:38,title:"1 Bed Flat, Brewland Street, Galston",location:"Brewland Street, Galston, East Ayrshire",postcode:"KA4",rent:445,bedrooms:1,type:"Flat",description:"One-bedroom flat in Galston village. Very affordable option with bus connections through to Kilmarnock station for trains to Glasgow.",transport:"Bus to Kilmarnock, then train",commute:"45-50 min",method:"Bus + Train",link:"https://www.rightmove.co.uk/properties/88338909",source:"Rightmove",image:"https://media.rightmove.co.uk/dir/crop/10:9-16:9/88k/88338/88338909/88338909_1_max_476x317.jpeg",isNew:true}
 ];
 
 // Parse commute string to a number (take max value)
@@ -520,12 +556,14 @@ function renderProperties() {
     const area = document.getElementById('areaFilter').value;
     const type = document.getElementById('typeFilter').value;
     const maxCommute = parseInt(document.getElementById('commuteFilter').value);
+    const newFilter = document.getElementById('newFilter').value;
 
     let filtered = properties.filter(p => {
         if (p.rent > maxPrice) return false;
         if (area !== 'all' && p.postcode !== area) return false;
         if (type !== 'all' && p.type !== type) return false;
         if (parseCommute(p.commute) > maxCommute) return false;
+        if (newFilter === 'new' && !p.isNew) return false;
         return true;
     });
 
@@ -551,11 +589,15 @@ function renderProperties() {
                 ? `background-image: url('${p.image}')`
                 : '';
             const imgClass = p.image ? 'card-image' : 'card-image no-image';
+            const newRibbon = p.isNew ? '<span class="new-ribbon">NEW</span>' : '';
+            const newTag = p.isNew ? '<span class="tag tag-new">NEW</span>' : '';
+            const cardClass = p.isNew ? 'card is-new' : 'card';
 
             return `
             <a href="${p.link}" target="_blank" rel="noopener" class="card-link">
-            <div class="card">
+            <div class="${cardClass}">
                 <div class="${imgClass}" style="${imgStyle}">
+                    ${newRibbon}
                     <span class="price-badge">&pound;${p.rent}/mo</span>
                     <span class="source-badge">${p.source}</span>
                 </div>
@@ -563,6 +605,7 @@ function renderProperties() {
                     <h3 class="card-title">${p.title}</h3>
                     <div class="card-location">${p.location} (${p.postcode})</div>
                     <div class="card-tags">
+                        ${newTag}
                         <span class="tag tag-type">${p.type}</span>
                         <span class="tag tag-beds">${bedsLabel}</span>
                         <span class="tag tag-postcode">${p.postcode}</span>
